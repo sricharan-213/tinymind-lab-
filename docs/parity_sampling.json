@@ -1,0 +1,64 @@
+{
+  "checkpoint": "runs/final-s42/checkpoint.pt",
+  "prompt": "First Citizen:",
+  "max_abs_diff": 2.887488692593365e-08,
+  "cases": [
+    {
+      "case": {
+        "top_k": null,
+        "top_p": null
+      },
+      "max_abs_diff": 2.887488692593365e-08
+    },
+    {
+      "case": {
+        "top_k": 1,
+        "top_p": null
+      },
+      "max_abs_diff": 0.0
+    },
+    {
+      "case": {
+        "top_k": 5,
+        "top_p": null
+      },
+      "max_abs_diff": 1.614386335724305e-08
+    },
+    {
+      "case": {
+        "top_k": 10,
+        "top_p": null
+      },
+      "max_abs_diff": 8.107505111709656e-09
+    },
+    {
+      "case": {
+        "top_k": null,
+        "top_p": 0.9
+      },
+      "max_abs_diff": 0.0
+    },
+    {
+      "case": {
+        "top_k": null,
+        "top_p": 0.5
+      },
+      "max_abs_diff": 0.0
+    },
+    {
+      "case": {
+        "top_k": 5,
+        "top_p": 0.9
+      },
+      "max_abs_diff": 0.0
+    },
+    {
+      "case": {
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "max_abs_diff": 0.0
+    }
+  ],
+  "note": "Filtering logic only. Python draws use torch.Generator, JS draws use an LCG; the draws are deterministic per language but not identical across languages."
+}

@@ -1,0 +1,8 @@
+# Install torch (CPU) first, then the rest:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+numpy
+matplotlib
+streamlit
+pytest
+torch

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+runs/*/checkpoint.pt
+runs/*/checkpoint-fp16.pt
+runs/*/resume.pt
+data/
+!tests/golden_logits.pt
+.pytest_cache/
+backups/
+web/model.bin
+logs/streamlit*.log
+runs/*/snapshots/

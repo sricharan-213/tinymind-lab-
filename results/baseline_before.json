@@ -1,0 +1,25 @@
+{
+  "source": "Phase 1 runs/small and runs/smoke (before Phase 2)",
+  "small": {
+    "params": 816193,
+    "steps": 500,
+    "seed": 42,
+    "train_loss": 1.937838900089264,
+    "val_loss": 2.0097792863845827,
+    "transformer_ce_nats": 2.019590216786114,
+    "transformer_bpc": 2.913652790385193,
+    "bigram_ce_nats": 2.481899672228764,
+    "bigram_bpc": 3.5806243491083816,
+    "val_tokens": 111488
+  },
+  "smoke": {
+    "params": 816193,
+    "steps": 50,
+    "train_loss": 2.5839043974876406,
+    "val_loss": 2.5803746819496154,
+    "transformer_ce_nats": 2.582743206883681,
+    "transformer_bpc": 3.726110816460745,
+    "bigram_ce_nats": 2.481899672228764,
+    "bigram_bpc": 3.5806243491083816
+  }
+}

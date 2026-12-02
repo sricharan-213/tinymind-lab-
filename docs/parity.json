@@ -1,0 +1,93 @@
+{
+  "checkpoint": "runs/final-s42/checkpoint.pt",
+  "step": 1999,
+  "val_loss": 1.5171172618865967,
+  "params": 1607233,
+  "n_prompts": 20,
+  "max_abs_logit_diff": 6.470241261880005e-06,
+  "per_prompt": [
+    {
+      "prompt": "First Citizen:",
+      "max_abs_diff": 6.114318693128951e-06
+    },
+    {
+      "prompt": "Hello",
+      "max_abs_diff": 2.8880479403525783e-06
+    },
+    {
+      "prompt": "The",
+      "max_abs_diff": 1.4977197722032543e-06
+    },
+    {
+      "prompt": "To be, or not to be,",
+      "max_abs_diff": 1.8895564135590348e-06
+    },
+    {
+      "prompt": "KING",
+      "max_abs_diff": 6.470241261880005e-06
+    },
+    {
+      "prompt": "ROMEO:",
+      "max_abs_diff": 1.6703403113993431e-06
+    },
+    {
+      "prompt": "I love you",
+      "max_abs_diff": 3.042554760135374e-06
+    },
+    {
+      "prompt": "Once upon a time",
+      "max_abs_diff": 3.0293863675368016e-06
+    },
+    {
+      "prompt": "The quick brown fox jumps over the lazy dog.",
+      "max_abs_diff": 1.8711804097293339e-06
+    },
+    {
+      "prompt": "What is the meaning of life?",
+      "max_abs_diff": 3.303286309375153e-06
+    },
+    {
+      "prompt": "Shall I compare thee to a summer's day?",
+      "max_abs_diff": 3.1711225458863623e-06
+    },
+    {
+      "prompt": "Friends, Romans, countrymen, lend me your ears;",
+      "max_abs_diff": 3.2013026114441345e-06
+    },
+    {
+      "prompt": "It was the best of times, it was the worst of times,",
+      "max_abs_diff": 4.186387291049698e-06
+    },
+    {
+      "prompt": "Call me Ishmael.",
+      "max_abs_diff": 1.9822437433703044e-06
+    },
+    {
+      "prompt": "In the beginning God created",
+      "max_abs_diff": 3.886632569560788e-06
+    },
+    {
+      "prompt": "All the world's a stage, and all the men and women",
+      "max_abs_diff": 2.589389167972911e-06
+    },
+    {
+      "prompt": "xyz q",
+      "max_abs_diff": 2.2321679580272757e-06
+    },
+    {
+      "prompt": "A",
+      "max_abs_diff": 2.3628275752640704e-06
+    },
+    {
+      "prompt": "To be or not to be, that is the question",
+      "max_abs_diff": 3.347755252569584e-06
+    },
+    {
+      "prompt": "First Citizen: Before we proceed any further, hear me speak, for I have heard the rumour spread throughout the city.",
+      "max_abs_diff": 1.8904127752072952e-06
+    }
+  ],
+  "torch_version": "2.15.0+cpu",
+  "node_version": "v24.22.1",
+  "claim": "max abs logit diff 0.000006"
+}

@@ -1,0 +1,138 @@
+{
+  "checkpoint": "runs/final-s42/checkpoint.pt",
+  "step": 1999,
+  "checkpoint_val_loss": 1.5171172618865967,
+  "split": "val",
+  "protocol": "shared targets from index 64 onward in the split; model sees min(position, context) preceding characters",
+  "n_targets": 111475,
+  "transformer": {
+    "ce_nats": 1.4864965286687974,
+    "bpc": 2.144561170209133,
+    "top1_acc": 0.5543754204978695,
+    "top5_acc": 0.8483695895940794,
+    "n_targets": 111475,
+    "context": "up to 64 preceding characters",
+    "calibration": [
+      {
+        "bin": [
+          0.0,
+          0.1
+        ],
+        "n": 30605,
+        "mean_prob": 0.043339609019324155,
+        "accuracy": 0.0016337199803953602
+      },
+      {
+        "bin": [
+          0.1,
+          0.2
+        ],
+        "n": 12068,
+        "mean_prob": 0.14426777384345466,
+        "accuracy": 0.12910175671196553
+      },
+      {
+        "bin": [
+          0.2,
+          0.3
+        ],
+        "n": 7753,
+        "mean_prob": 0.2482721696518997,
+        "accuracy": 0.3116213078808203
+      },
+      {
+        "bin": [
+          0.3,
+          0.4
+        ],
+        "n": 6408,
+        "mean_prob": 0.34854144004921195,
+        "accuracy": 0.6081460674157303
+      },
+      {
+        "bin": [
+          0.4,
+          0.5
+        ],
+        "n": 5539,
+        "mean_prob": 0.4487349049432503,
+        "accuracy": 0.862249503520491
+      },
+      {
+        "bin": [
+          0.5,
+          0.6
+        ],
+        "n": 5203,
+        "mean_prob": 0.5497598847746277,
+        "accuracy": 1.0
+      },
+      {
+        "bin": [
+          0.6,
+          0.7
+        ],
+        "n": 5488,
+        "mean_prob": 0.6505796731865093,
+        "accuracy": 1.0
+      },
+      {
+        "bin": [
+          0.7,
+          0.8
+        ],
+        "n": 5901,
+        "mean_prob": 0.7514470086180948,
+        "accuracy": 1.0
+      },
+      {
+        "bin": [
+          0.8,
+          0.9
+        ],
+        "n": 7877,
+        "mean_prob": 0.8535409065556281,
+        "accuracy": 1.0
+      },
+      {
+        "bin": [
+          0.9,
+          1.0
+        ],
+        "n": 24633,
+        "mean_prob": 0.9707347622201508,
+        "accuracy": 1.0
+      }
+    ]
+  },
+  "baselines": {
+    "unigram": {
+      "ce_nats": 3.3074040793181494,
+      "bpc": 4.771575463448222,
+      "top1_acc": 0.15323615160349854,
+      "top5_acc": 0.40627943485086343,
+      "n_targets": 111475,
+      "context": "no context"
+    },
+    "bigram": {
+      "ce_nats": 2.495936238269717,
+      "bpc": 3.600874833326775,
+      "top1_acc": 0.2614666965687374,
+      "top5_acc": 0.6513657770800628,
+      "n_targets": 111475,
+      "context": "1 preceding character(s)"
+    },
+    "trigram": {
+      "ce_nats": 2.0512010958621594,
+      "bpc": 2.9592576488663447,
+      "top1_acc": 0.3868042161919713,
+      "top5_acc": 0.7633819241982507,
+      "n_targets": 111475,
+      "context": "2 preceding character(s)"
+    }
+  },
+  "transformer_ce_nats": 1.4864965286687974,
+  "transformer_bpc": 2.144561170209133,
+  "bigram_ce_nats": 2.495936238269717,
+  "bigram_bpc": 3.600874833326775
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "final-s42",
+  "size": "small",
+  "label": "FINAL 8 layers LR 6e-3 dropout 0 ctx64, 2000 steps, seed 42",
+  "params": 1607233,
+  "steps": 2000,
+  "best_step": 1999,
+  "best_val_loss": 1.5171172618865967,
+  "final_train_loss": 1.3226105123758316,
+  "final_val_loss": 1.5171172618865967,
+  "device": "cpu",
+  "seed": 42,
+  "lr": 0.006,
+  "dropout": 0.0,
+  "n_layer": 8,
+  "block_size": 64,
+  "training_seconds": 956.8,
+  "is_smoke_test": false,
+  "out_dir": "runs/final-s42"
+}

@@ -1,0 +1,1 @@
+Frozen 2026-11-29: final model is 8 layers, LR 6e-3, dropout 0, ctx 64, 2000 steps, best seed 42 (val 1.5171). Test evaluated once on runs/final-s42/checkpoint.pt.

@@ -1,0 +1,8 @@
+{
+  "fp32_size_bytes": 6598975,
+  "fp16_size_bytes": 3314307,
+  "fp32_val_loss_fixed_batches": 1.4942200928926468,
+  "fp16_val_loss_fixed_batches": 1.49365234375,
+  "val_loss_increase": -0.0005677491426467896,
+  "run_dir": "runs/final-s42"
+}

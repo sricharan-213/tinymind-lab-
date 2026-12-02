@@ -1,0 +1,21 @@
+{
+  "dim": 128,
+  "n_layer": 8,
+  "n_head": 4,
+  "block_size": 64,
+  "batch_size": 32,
+  "steps": 2000,
+  "lr": 0.006,
+  "dropout": 0.0,
+  "vocab_size": 65,
+  "seed": 42,
+  "warmup_steps": 50,
+  "weight_decay": 0.01,
+  "grad_clip": 1.0,
+  "eval_every": 50,
+  "eval_batches": 8,
+  "size": "small",
+  "params": 1607233,
+  "device": "cpu",
+  "label": "FINAL 8 layers LR 6e-3 dropout 0 ctx64, 2000 steps, seed 42"
+}

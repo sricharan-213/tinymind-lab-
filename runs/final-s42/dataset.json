@@ -1,0 +1,16 @@
+{
+  "source": "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+  "path": "/home/hatch/workspace/tinymind-lab/data/input.txt",
+  "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+  "total_chars": 1115394,
+  "train_chars": 892315,
+  "val_chars": 111539,
+  "test_chars": 111540,
+  "split_point": 892315,
+  "val_end": 1003854,
+  "train_fraction": 0.8,
+  "val_fraction": 0.1,
+  "test_fraction": 0.09999999999999995,
+  "vocab_size": 65,
+  "missing_chars": []
+}
