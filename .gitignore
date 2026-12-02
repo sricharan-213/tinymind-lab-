@@ -5,7 +5,7 @@ runs/*/checkpoint.pt
 runs/*/checkpoint-fp16.pt
 runs/*/resume.pt
 data/
-!tests/golden_logits.pt
+!tests/golden_logits.json
 .pytest_cache/
 backups/
 web/model.bin

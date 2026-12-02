@@ -151,7 +151,7 @@ Loss is mean cross-entropy in nats on validation; BPC is CE / ln 2. Lower is bet
 input character leaves earlier logits unchanged in eval mode),
 checkpoint reloading (reloading preserves logits for a fixed prompt),
 a golden-output attention test (fixed seed and input, stored logits in
-`tests/golden_logits.pt`),
+`tests/golden_logits.json`),
 split boundaries, seeded batch target shift, train-only vocabulary,
 hand-computed unigram/bigram/trigram, the shared-protocol evaluator
 against a per-position computation, same-seed determinism, the test
