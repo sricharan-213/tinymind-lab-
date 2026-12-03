@@ -1,0 +1,327 @@
+[
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "softmax",
+      "mask"
+    ],
+    "expected_sources": [
+      "docs/interview-questions.md"
+    ],
+    "needs_tools": [
+      "search_notes"
+    ],
+    "question": "How does attention work with Q K V masking and softmax?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "token",
+      "vector"
+    ],
+    "expected_sources": [
+      "docs/interview-questions.md"
+    ],
+    "needs_tools": [
+      "search_notes"
+    ],
+    "question": "How does a character become a number and then a vector?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "cross-entropy",
+      "validation"
+    ],
+    "expected_sources": [
+      "docs/interview-questions.md"
+    ],
+    "needs_tools": [
+      "search_notes"
+    ],
+    "question": "How does training work and how is the best model picked?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "next word"
+    ],
+    "expected_sources": [
+      "rag/corpus/handwritten-notes.txt"
+    ],
+    "needs_tools": [
+      "search_notes"
+    ],
+    "question": "What does an LLM actually do?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "script",
+      "conversation"
+    ],
+    "expected_sources": [
+      "rag/corpus/handwritten-notes.txt"
+    ],
+    "needs_tools": [
+      "search_notes"
+    ],
+    "question": "How is a chatbot made from a language model?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "sampling",
+      "random"
+    ],
+    "expected_sources": [
+      "rag/corpus/handwritten-notes.txt"
+    ],
+    "needs_tools": [
+      "search_notes"
+    ],
+    "question": "What is sampling and why does the same question give different answers?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "bigram",
+      "context"
+    ],
+    "expected_sources": [
+      "docs/interview-questions.md"
+    ],
+    "needs_tools": [
+      "search_notes"
+    ],
+    "question": "What does the bigram baseline prove?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1,115,394",
+      "80/10/10"
+    ],
+    "expected_sources": [
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is the training data and how is it split?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1.4865"
+    ],
+    "expected_sources": [
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is the validation loss of the final model seed 42?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1,607,233",
+      "8 layers"
+    ],
+    "expected_sources": [
+      "README.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "How many parameters does the final model have and how many layers?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1.7479"
+    ],
+    "expected_sources": [
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is the test loss of the final model?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1.4865",
+      "softmax"
+    ],
+    "expected_sources": [
+      "RESULTS.md",
+      "docs/interview-questions.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is the val loss and how does attention work with Q K V masking and softmax?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1.4865",
+      "2.0512",
+      "0.5647"
+    ],
+    "expected_sources": [
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts",
+      "calculate"
+    ],
+    "question": "Compare the final model to the trigram baseline. How much better is it?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "2.0512",
+      "1.4865",
+      "0.5647"
+    ],
+    "expected_sources": [
+      "README.md",
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts",
+      "calculate"
+    ],
+    "question": "How good is the trigram baseline compared to the Transformer, and what is the difference in val loss?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "8 layers",
+      "4 heads",
+      "dim 128",
+      "context 64"
+    ],
+    "expected_sources": [
+      "ARCHITECTURE.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is the architecture of the final model: layers, heads, dim and context?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1.5233",
+      "Layer 0 Head 1"
+    ],
+    "expected_sources": [
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "Which attention head matters most when it is turned off, and by how much does val loss rise?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1.4942"
+    ],
+    "expected_sources": [
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is the mean val loss across seeds 42, 43 and 44?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "2000 steps",
+      "0.006"
+    ],
+    "expected_sources": [
+      "ARCHITECTURE.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "How many steps did the final model train for and what was the learning rate?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "0.554",
+      "0.848"
+    ],
+    "expected_sources": [
+      "RESULTS.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is the top-1 and top-5 accuracy of the final model on validation?"
+  },
+  {
+    "expect_refusal": false,
+    "expected_facts": [
+      "1,607,233",
+      "Transformer"
+    ],
+    "expected_sources": [
+      "README.md"
+    ],
+    "needs_tools": [
+      "search_notes",
+      "get_model_facts"
+    ],
+    "question": "What is TinyMind Lab and how many parameters does the final model have?"
+  },
+  {
+    "expect_refusal": true,
+    "expected_facts": [],
+    "expected_sources": [],
+    "needs_tools": [],
+    "question": "What is the stock price of Tesla tomorrow?"
+  },
+  {
+    "expect_refusal": true,
+    "expected_facts": [],
+    "expected_sources": [],
+    "needs_tools": [],
+    "question": "What is the weather in Hyderabad tomorrow?"
+  },
+  {
+    "expect_refusal": true,
+    "expected_facts": [],
+    "expected_sources": [],
+    "needs_tools": [],
+    "question": "Who won the cricket match yesterday?"
+  },
+  {
+    "expect_refusal": true,
+    "expected_facts": [],
+    "expected_sources": [],
+    "needs_tools": [],
+    "question": "Give me a recipe for chicken biryani."
+  }
+]
