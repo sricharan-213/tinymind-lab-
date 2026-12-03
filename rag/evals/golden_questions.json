@@ -1,0 +1,202 @@
+[
+  {
+    "answer": "A character-level Transformer built from scratch in PyTorch, 1,607,233 parameters.",
+    "expected_source": "README.md",
+    "question": "What is TinyMind Lab and how many parameters does the final model have?"
+  },
+  {
+    "answer": "Val loss 1.5171 on fixed batches, val CE 1.4865 nats on the shared protocol.",
+    "expected_source": "RESULTS.md",
+    "question": "What is the validation loss of the final model seed 42?"
+  },
+  {
+    "answer": "Input is projected with Wq, Wk, Wv, scores are Q @ K.T / sqrt(head_dim), the causal mask blocks future characters, softmax gives weights, output is weights @ V.",
+    "expected_source": "docs/interview-questions.md",
+    "question": "How does attention work with Q K V masking and softmax?"
+  },
+  {
+    "answer": "CharTokenizer maps each character to an id, token_embed looks up a learned vector and pos_embed adds a position vector.",
+    "expected_source": "docs/interview-questions.md",
+    "question": "How does a character become a number and then a vector?"
+  },
+  {
+    "answer": "It is a big mathematical function whose only job is to predict the next word, giving a probability for every possible next word.",
+    "expected_source": "rag/corpus/handwritten-notes.txt",
+    "question": "What does an LLM actually do?"
+  },
+  {
+    "answer": "Write a fake script of a conversation, put the user question in it, and let the model continue the script one word at a time.",
+    "expected_source": "rag/corpus/handwritten-notes.txt",
+    "question": "How is a chatbot made from a language model?"
+  },
+  {
+    "answer": "Sampling picks a less likely word at random, so the reply looks natural and the same question gives a different answer each time.",
+    "expected_source": "rag/corpus/handwritten-notes.txt",
+    "question": "What is sampling and why does the same question give different answers?"
+  },
+  {
+    "answer": "Tiny Shakespeare, 1,115,394 characters, split 80/10/10 by character index, vocabulary built from train only, 65 symbols.",
+    "expected_source": "RESULTS.md",
+    "question": "What is the training data and how is it split?"
+  },
+  {
+    "answer": "Random windows are sampled with targets shifted by one, cross-entropy loss, AdamW with warmup and cosine decay, gradients clipped at 1.0, checkpoint saved only when validation loss improves.",
+    "expected_source": "docs/interview-questions.md",
+    "question": "How does training work and how is the best model picked?"
+  },
+  {
+    "answer": "It predicts from only the previous character; the Transformer wins because it sees up to block_size characters, so the gap measures the value of longer context.",
+    "expected_source": "docs/interview-questions.md",
+    "question": "What does the bigram baseline prove?"
+  },
+  {
+    "answer": "Test CE 1.7479 nats, 2.5217 bits per character, top-1 0.510, top-5 0.821.",
+    "expected_source": "RESULTS.md",
+    "question": "What is the test loss of the final model?"
+  },
+  {
+    "answer": "Trigram val CE 2.0512 nats vs Transformer 1.4865 nats on the same validation targets.",
+    "expected_source": "README.md",
+    "question": "How good is the trigram baseline compared to the Transformer?"
+  },
+  {
+    "answer": "Validation loss rises by 1.5233 nats, the largest increase of any head.",
+    "expected_source": "RESULTS.md",
+    "question": "What happens when you zero out Layer 0 Head 1?"
+  },
+  {
+    "answer": "Open the Prediction Lab with prompt First Citizen, show top-5 predictions, generate one character, move the temperature slider, close with the attention heatmap.",
+    "expected_source": "docs/demo-script.md",
+    "question": "What is the 60 second demo script for TinyMind Lab?"
+  },
+  {
+    "answer": "It flattens or sharpens the probabilities; low temperature is careful, high temperature is creative. The prompt and weights do not change.",
+    "expected_source": "docs/demo-script.md",
+    "question": "What does the temperature slider do in the demo?"
+  },
+  {
+    "answer": "Shakespeare starts a new line after a speaker name, so a newline is the most likely next character.",
+    "expected_source": "docs/demo-script.md",
+    "question": "Why does the model predict a newline after First Citizen?"
+  },
+  {
+    "answer": "Token plus position embedding, then blocks of LayerNorm, causal multi-head attention, LayerNorm, MLP with GELU, then LayerNorm, linear head, logits, softmax and temperature sampling.",
+    "expected_source": "ARCHITECTURE.md",
+    "question": "What is the model architecture pipeline?"
+  },
+  {
+    "answer": "tinymind_lab/model.py, tokenizer.py, data.py, train.py and evaluate.py.",
+    "expected_source": "ARCHITECTURE.md",
+    "question": "Which files hold the model, tokenizer, data and training code?"
+  },
+  {
+    "answer": "evaluate_model stepped by 64 but sliced only 32 positions per batch, so CE read half the true value; fixed to slice 64, plus a regression test.",
+    "expected_source": "DECISIONS.md",
+    "question": "What was the evaluator batching bug and how was it fixed?"
+  },
+  {
+    "answer": "At 0.477 iterations per second a 600 step screening run would take about 21 minutes, risking the run cap, so context 128 was kept in the grid instead.",
+    "expected_source": "DECISIONS.md",
+    "question": "Why was context 256 skipped?"
+  },
+  {
+    "answer": "A VM restart interrupted it, the training log and history were lost, so seed 42 was re-run from scratch and train.py now writes history after every eval.",
+    "expected_source": "DECISIONS.md",
+    "question": "What happened to the final seed 42 run at step 1950?"
+  },
+  {
+    "answer": "17 tests pass, covering golden logits, split, batch shift, n-gram hand computation, evaluator, determinism, freeze guard, temperature, top-k and top-p, attention layer selection and fixed eval batches.",
+    "expected_source": "PROGRESS.md",
+    "question": "How many tests pass and what do they cover?"
+  },
+  {
+    "answer": "1.7196 nats on fixed batches.",
+    "expected_source": "RESULTS.md",
+    "question": "What val loss did the 8-layer LR 6e-3 screening run get?"
+  },
+  {
+    "answer": "Phase 1 small run, 4 layers, 816,193 parameters, 500 steps, 90/10 split, train 1.94 and validation 2.01 cross-entropy.",
+    "expected_source": "docs/resume-bullets.md",
+    "question": "What is the Phase 1 small model and its validation loss?"
+  },
+  {
+    "answer": "PyTorch vs JS logits agree to a max abs difference of 6.47e-06 over 20 fixed prompts.",
+    "expected_source": "docs/resume-bullets.md",
+    "question": "How close are the PyTorch and JavaScript models?"
+  },
+  {
+    "answer": "Attention lets each position look at earlier positions and decide which ones matter for predicting the next token.",
+    "expected_source": "rag/corpus/handwritten-notes.txt",
+    "question": "What is attention in a transformer?"
+  },
+  {
+    "answer": "A token is a piece of text, often a word or part of a word, that the model reads as one unit.",
+    "expected_source": "rag/corpus/handwritten-notes.txt",
+    "question": "What is a token?"
+  },
+  {
+    "answer": "They are trained to predict the next token, and the weights are adjusted so the correct next token gets higher probability.",
+    "expected_source": "rag/corpus/handwritten-notes.txt",
+    "question": "How do transformers learn from training data?"
+  },
+  {
+    "answer": "64 characters of context.",
+    "expected_source": "README.md",
+    "question": "What is the context window of the final model?"
+  },
+  {
+    "answer": "8 layers and 4 heads, dim 128.",
+    "expected_source": "README.md",
+    "question": "How many layers and heads does the final model have?"
+  },
+  {
+    "answer": "AdamW with warmup and cosine decay, learning rate 6e-3 for the final model.",
+    "expected_source": "docs/interview-questions.md",
+    "question": "What optimiser and learning rate schedule was used?"
+  },
+  {
+    "answer": "Top-1 0.554 and top-5 0.848 on validation for seed 42.",
+    "expected_source": "RESULTS.md",
+    "question": "What is the top-1 and top-5 accuracy of the final model?"
+  },
+  {
+    "answer": "A test runs two inputs that differ only in the last character and checks the logits at all earlier positions are unchanged.",
+    "expected_source": "docs/interview-questions.md",
+    "question": "How do you know the causal mask actually works?"
+  },
+  {
+    "answer": "Unigram val CE 3.3074 nats, top-1 0.153.",
+    "expected_source": "RESULTS.md",
+    "question": "What is the unigram baseline validation cross-entropy?"
+  },
+  {
+    "answer": "Mean val loss on fixed batches 1.5331 plus or minus 0.0165 nats; mean shared val CE 1.4942.",
+    "expected_source": "RESULTS.md",
+    "question": "What is the mean validation loss across seeds 42 43 and 44?"
+  },
+  {
+    "answer": "957 seconds on CPU for final-s42, 2000 steps.",
+    "expected_source": "RESULTS.md",
+    "question": "How long did the final model train and how many steps?"
+  },
+  {
+    "answer": "65 symbols, built from the train portion only.",
+    "expected_source": "RESULTS.md",
+    "question": "What is the vocabulary size and how was it built?"
+  },
+  {
+    "answer": "Which earlier characters each position looks at.",
+    "expected_source": "docs/demo-script.md",
+    "question": "What does the attention heatmap show in the demo?"
+  },
+  {
+    "answer": "Sampling is picking one token from the probability distribution, sometimes a less likely one, so the output varies.",
+    "expected_source": "rag/corpus/handwritten-notes.txt",
+    "question": "What is sampling in a language model?"
+  },
+  {
+    "answer": "The test split is the last 10 percent of Tiny Shakespeare, a different and harder stretch of text, not a training failure.",
+    "expected_source": "RESULTS.md",
+    "question": "Why is the test loss higher than the validation loss?"
+  }
+]

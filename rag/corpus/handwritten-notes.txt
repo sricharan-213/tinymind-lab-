@@ -1,0 +1,556 @@
+                                                                                                     20 Nov 2026
+Large Language Models — explained briefly
+Video 1 | 3Blue1Brown | only ~8 min, but full picture of LLMs!
+
+
+1. What does an LLM actually do?
+-> LLM = just a big mathematical function. One job only — predict the next word for any text you
+   give it.
+-> It does NOT give 1 fixed answer. It gives a probability for EVERY possible next word.
+
+                                                                                France
+
+         “Paris is a city in ___”                          LLM                  and
+                 input text                              the model              the
+                                                                                Logan, …
+
+                       France gets the highest probability — but every word gets some probability.
+
+
+2. Then how is a chatbot made?
+-> Simple trick! First write a fake script — “a conversation between a user and a helpful AI assistant”
+   — then put the user's question in it.
+-> Now the model just continues the script as the assistant… one word at a time .
+-> Each new word is added back to the text, and the model predicts the next one. Again & again —
+   that full reply is what we see!
+
+
+  Sampling — the model sometimes picks a less likely word, at                         ★ whole game is only this
+  random.                                                                             —
+  → reply looks more natural                                                          predict → pick → add →
+  → same question, different answer every time! (model itself is fixed,               repeat!
+  picking is random)
+
+
+Scale check — just reading the text used to train GPT-3, non-stop, would take a person 2,600+ years .
+And newer models train on much more!!
+
+
+  Words to remember —
+  Token = one piece of text the model works with (a word, or part of a word) • Probability
+  distribution = the full list of chances for the next token • Sampling = picking one token from
+  that list, sometimes at random
+
+
+
+
+                                                                                                       — page 1 —
+3. Where does the “smartness” live? — Parameters
+-> Behaviour = fully decided by parameters (weights) — think of them as dials on a huge machine.
+   Turn a dial → next-word probabilities change.
+-> “Large” = hundreds of BILLIONS of dials. No human sets them by hand!
+-> Start: all dials random → model speaks total gibberish. Training slowly fixes them.
+One training step (repeated trillions of times!)
+
+
+        give text, hide                 model                       compare with                backpropagation
+           last word                  predicts it                  the TRUE word                nudges all dials
+
+                               true word probability ↑ a little, all other words ↓ a little
+
+- After trillions of examples, it predicts well even on text it has never seen before.
+- Compute is mad — at 1 billion calculations/sec, training the biggest models would take 100 million+
+  years ! So training runs on huge clusters of GPUs (chips that do many things in parallel).
+
+
+4. Training happens in 2 stages
+  Stage 1 — Pretraining                                           Stage 2 — RLHF
+  Learn from massive internet text, only by                       Humans flag bad / unhelpful answers, model
+  next-word prediction.                                           is tuned again.
+  → learns language + facts about the world                       → learns to behave like a helpful assistant
+
+
+
+
+5. Inside — the Transformer
+-> Invented at Google, 2017. Old models read word-by-word (slow). Transformer takes in ALL words at
+   once → perfect for GPUs.
+-> First, every word → a vector (a long list of numbers that captures its meaning).
+-> Attention — vectors “talk” to each other & fix their meaning using context. Eg. bank in “down by
+   the river bank” = river side, but in “deposit a check at the bank” = money bank!
+-> Feed-forward layers — extra thinking space, where learned patterns / facts are stored.
+- Many rounds of attention + feed-forward → final vector → probabilities for the next word. Done!
+
+  Why can nobody fully explain a prediction? Nobody wrote the rules — the behaviour just
+  emerges from how the billions of dials got tuned. We built the machine, training taught it!
+
+
+
+My recap in 1 line: LLM = predict next word → train the dials → sample & repeat. Same loop as my
+TinyMind, only TinyMind is tiny!
+
+
+
+
+                                                                                                                — page 2 —
+                                                                                              20 Nov 2026
+Transformers — the tech behind LLMs
+Video 2 | 3Blue1Brown | Deep Learning Ch. 5 | ~27 min — so full, slow notes!
+
+Video 1 was the small picture. This video opens the box and shows what happens inside, step by step. I
+will write it like a story. No hard words without meaning.
+
+
+1. What is GPT? Read the 3 letters
+-> G = Generative — it generates, it makes new text. Like a child who heard many stories and now
+   tells a new story.
+-> P = Pretrained — it already learned from a huge pile of text before you met it. Pre = before. Later
+   it can learn a small special job also. That is fine-tuning.
+-> T = Transformer — this is the main machine inside . This one word is the hero of this video.
+
+  Transformer — small history
+  Made by Google in 2017, in a paper called Attention Is All You Need. First job was only translation
+  — English to another language. Now the same idea is behind ChatGPT, and also tools that hear
+  voice and write it, and tools that take words and make pictures, like DALL-E.
+
+
+
+2. This machine has only ONE job
+-> Give it some text. It gives back one list — for every word that can come next, how much chance
+   that word has.
+-> That is all. It does not write a full story in one go. It only answers one small question, again and
+   again — “what comes next?”
+
+★ Remember this line for the full video —
+predict next piece, again and again. Everything else is just how it predicts well!
+
+
+
+
+                                                                                                 — page 3 —
+3. How does 1 word become a full story?
+The magic loop — 3 steps only
+
+
+           1. PREDICT                      2. SAMPLE                   3. ADD + REPEAT             again...
+     chance of every next word        pick 1 word from the list       put word at end, go again
+
+
+
+
+-> Sample = pick one word from the chance list. Not always the top word — sometimes a smaller-
+   chance word, by luck.
+-> Video shows this live — small GPT-2 on a laptop makes a story that soon becomes nonsense. Big
+   GPT-3, same loop, only bigger , makes a clean story. So size matters a lot!
+-> Chatbot trick — first add a hidden line: “What follows is a chat between a user and a helpful AI
+   assistant.” Put your question after it. Now “what comes next” is the assistant's reply!
+
+
+4. The full journey of your text — map
+- Cut text into small pieces = tokens.
+- Embed — turn each token into a list of numbers = a vector.
+- Attention — vectors talk to each other and learn the full meaning.
+- MLP (feed-forward) — each vector thinks alone, no talking.
+- Repeat attention + MLP many, many times. In GPT-3, 96 layers!
+- Unembed — last vector gives the chance list for the next token. Then loop!
+This video teaches only the first and last steps fully — embedding and unembedding. Attention is the next video (Ch.
+6), MLP is Ch. 7.
+
+
+
+
+                                                                                                          — page 4 —
+5. Dials — what are parameters, really?
+You asked this on the call, so here it is very slowly. Think of a big music system. It has many small
+dials (knobs). You turn a dial a little — the sound changes a little.
+-> A parameter is also called a weight. It is just one number inside the model. It is exactly like one
+   dial.
+-> Turn the dials one way — the model gives France high chance. Turn them another way — it gives a
+   wrong word high chance.
+-> Training = slowly turning every dial to the best place, using crores of examples. After training, the
+   dials stop and stay fixed.
+-> So — dials = weights = parameters. Same thing, 3 names! A dial is not a clock. It is only a
+   picture in our mind for “one learned number”.
+
+  How many dials in GPT-3? — 175 BILLION
+  Not 17 billion — 175 billion dials! A simple line in school maths has only 2 dials (slope + starting
+  point). GPT-3 has 175,000,000,000. That is why it can learn language, facts, story style —
+  everything — inside its dials.
+
+
+
+6. Weights vs Data — never mix these two!
+  WEIGHTS = the brain                                    DATA = your text now
+  The dials. Learned in training. Same for every         The words you type today, flowing through
+  user. In the video they are always shown in            the machine. Shown in grey. It changes every
+  blue / red.                                            time.
+
+-> All these dials live in neat tables of numbers called matrices. GPT-3 has 27,938 matrices, of only 8
+   types.
+-> Almost all work inside is one thing — matrix x vector. In simple words: take a word's number list,
+   and mix it using the dial tables. That mixing is just weighted sums — add numbers after multiplying
+   each by a dial.
+-> Backpropagation = the teacher method that finds which dial to turn, which way, by how much,
+   after every wrong guess.
+
+
+
+
+                                                                                               — page 5 —
+7. Tokens + Embedding — words become numbers
+-> Token = one small piece of text. It can be a full word, half a word, or just a full stop. Think of
+   cutting a long ribbon into small pieces.
+-> The model keeps a fixed word list — its vocabulary. GPT-3 knows 50,257 tokens . No token outside
+   this list can be used.
+-> A computer cannot work with the word king. It needs numbers. So every token gets a vector — a
+   long list of numbers that stands for its meaning.
+
+
+  Embedding matrix — the big dictionary table (WE)
+  One column for every token. To embed a word, just pick its column. That is all embedding means
+  — look up the numbers!
+  Each vector has 12,288 numbers in GPT-3. So this one table alone has 50,257 x 12,288 = about
+  617 million dials . It also starts random, and training fixes it.
+
+
+8. Meaning becomes direction — my favourite part!
+-> Picture each vector as an arrow pointing somewhere. Words with similar meaning point to nearby
+   places. Cat sits near beast and monster!
+-> Even better — a direction can mean one idea. The step from man to woman is almost the same
+   step as from king to queen. That step means male to female.
+So we can do maths with meaning — king + (woman - man) is very close to queen! Nobody taught
+this rule. Training found it useful, so the arrows arranged themselves like this.
+
+  Dot product — do two arrows agree?
+  Take 2 vectors, multiply matching numbers, add all — you get one number.
+  Arrows point the same way → big positive number • arrows are cross (90 degrees) → zero •
+  arrows point opposite → negative.
+  Eg. (cats - cat) gives a “more than one” direction. One, two, three score higher and higher on it! Attention in
+  the next video is built fully on this one idea.
+
+
+
+
+                                                                                                          — page 6 —
+9. Context size — how much can it see at once?
+-> The machine can hold only a fixed number of vectors at one time. That number is the context size.
+   For GPT-3 it is 2,048 tokens .
+-> Think of a small desk. Only 2,048 pieces of paper fit on it. You add a new paper — the oldest paper
+   falls off the desk!
+-> That is why old chatbots forgot the start of a long chat. The first words were no longer on the desk.
+   The model did not become stupid — it just could not see them.
+-> Each vector also carries where its word sits in the line (its position), not only what the word is.
+
+  A vector soaks up the story around it
+  At the start, the vector for king means only “king, in general”. After attention + MLP rounds, the
+  same vector can mean — the king of Scotland, who killed the old king to take his place, told in
+  Shakespeare's old style. That is Macbeth! Word is same, vector became rich. This soaking is the
+  whole job of the middle layers.
+
+
+
+10. Unembedding — the last step, in reverse
+-> At the end we must go back — numbers to words. A second big table does this, the unembedding
+   matrix (WU). It is like the embedding table turned the other way. It has another 617 million dials.
+-> Only the LAST vector is used. Why? Because it has soaked up the full story before it. It alone
+   gives one raw score for every token in the vocabulary.
+- Example — text says “least favourite teacher, Professor ___” in a Harry Potter story. A well-trained
+   model gives Snape the highest score!
+- Small secret — in training, every vector predicts its own next word at the same time. One page then
+   gives thousands of practice questions at once. Very fast learning!
+
+★ Embedding + unembedding together = only ~1.2 billion dials.
+Almost all 175 billion live in the middle — attention + MLP!
+
+
+
+
+                                                                                               — page 7 —
+11. Softmax — raw marks become true chances
+-> The raw scores from unembedding are messy. Some are minus numbers, some are bigger than 1,
+   and together they do not add to 1. But a chance must be between 0 and 1, and all chances together
+   must add to exactly 1 (100%).
+-> These raw scores have a name — logits. Say it as law-jits.
+-> Softmax fixes them in 2 steps — (1) make every score e raised to that score, so minus scores
+   also become positive, and big scores become much bigger. (2) Divide each by the total of all. Now
+   all chances add to 1. Done!
+-> It is called soft because it is not winner-takes-all. If 2 words have close scores, both keep a good
+   chance.
+
+
+12. Temperature — strict teacher or playful friend?
+-> Before softmax, we can divide every logit by one number — temperature (T). This one knob changes
+   the full mood!
+-> Low T (near 0) = strict teacher. Always picks the safest, top word. Story is correct but boring and
+   same every time. Video example: a plain Goldilocks copy.
+-> High T = playful friend. Gives small-chance words a real chance. Story starts new and fun — then
+   can fall into full nonsense!
+- In the OpenAI tool, T can go only up to 2. That limit is just a safety choice, not a maths rule.
+
+
+  Words to remember — Video 2
+  Token = small piece of text • Vector = list of numbers for meaning • Embedding = looking up
+  a token's vector • Logits = raw scores before softmax • Softmax = scores to true chances •
+  Temperature = safe or wild picking
+
+
+
+My recap in 1 line: Cut into tokens, turn into vectors, let them talk and think in 96 layers, turn the last
+vector into chances with softmax, pick one, repeat. Same steps in my TinyMind — only TinyMind's
+numbers are tiny! Next video (Ch. 6) is Attention, the heart. Notes will continue after this →
+
+
+
+
+                                                                                                — page 8 —
+                                                                                                 20 Nov 2026
+Attention in Transformers — step by step
+Video 3 | 3Blue1Brown | Deep Learning Ch. 6 | ~26 min — the HEART of the Transformer!
+
+Every concept here has 3 parts: simple meaning, an Example right next to it, and a Say it in
+interview line you can speak as-is.
+
+
+1. Quick recap — where did we stop?
+-> Every token becomes an embedding — a list of 12,288 numbers in GPT-3. It holds the word's
+   general meaning only.
+-> Problem: the embedding does NOT know the words around it. Same word, same numbers — always!
+
+  Example — The word bank gets the same embedding in river bank and in money bank. But we humans
+  change its meaning from the sentence. The model must do that too.
+
+  Say it in interview: "Embeddings are context-free — they capture a token's general meaning, but not its
+  meaning in this sentence. Attention is what adds the context."
+
+
+2. Why words MUST talk to each other — 3 stories
+-> The mole story — "...the mole ..." Which mole? A small animal? A spy hiding in a group? A dark
+   spot on skin? Only the words before and after can tell us.
+-> The tower story — In "a tall tower", the word tall must flow into tower, so tower's meaning
+   becomes tall tower, not just any tower.
+-> The murderer mystery — In a long story, when we read "the murderer", its meaning depends on
+   clues many lines before. A word far away can change a word here!
+
+  Example — "The animal crossed the street because it was tired." What is it? The animal, not the
+  street! Your brain linked it to animal in one second. Attention does this same linking, with numbers.
+
+
+  Say it in interview: "Many words are ambiguous on their own — their meaning is decided by context,
+  sometimes by a word far away. So tokens need a mechanism to exchange information. That mechanism
+  is attention."
+
+
+
+
+                                                                                                   — page 9 —
+3. The attention pattern — Query, Key, Value
+Think of a classroom. Every word can ask a question, every word can announce what it has, and words
+that match share their notes. That is Q, K, V!
+-> Query (Q) = the question a word asks. Made by multiplying its embedding by the query matrix WQ.
+   In GPT-3 it is a short list of 128 numbers .
+-> Key (K) = the label a word shows — "this is what I am about." Made with WK, also 128 numbers.
+-> Value (V) = the actual note / information the word will give away if someone matches with it.
+   Made with WV.
+
+
+  Example — the fluffy blue creature (from the video!)
+  Sentence: "a fluffy blue creature roamed the verdant forest."
+  The word creature asks a Query like: "Are there any describing words for me?" The words fluffy and blue
+  have Keys that match that question. So their Values flow into creature — now creature means fluffy,
+  blue creature, not just any creature!
+
+  Say it in interview: "Each token produces a Query — what it is looking for, a Key — what it offers, and
+  a Value — the information it passes on. A token updates itself using the Values of tokens whose Keys
+  match its Query."
+
+
+4. One full attention step, in order
+- Step 1 — Every token makes its Q, K, V from its embedding.
+- Step 2 — Each Query is compared with every Key — this gives a table of match scores, called the
+   attention pattern.
+- Step 3 — Scores become weights (how much to listen to each word).
+- Step 4 — Each token takes a weighted mix of Values and adds it to its own embedding. Meaning
+   updated!
+
+★ One line to remember — Q asks, K matches, V gives. Then the embedding grows richer!
+
+
+
+
+                                                                                                — page 10 —
+5. How is a match counted? — Dot product
+-> Take a Query and a Key. Multiply matching numbers, add them all — you get one number. That is
+   the dot product (we saw it in Video 2!).
+-> Big positive = strong match, listen a lot • near zero = no relation • negative = opposite, ignore.
+-> Do this for every Query with every Key — you get a full table. One row per word, showing who it
+   listens to.
+
+  Example — In "I love you", if the row for love has its biggest score in the you column, it means love is
+  paying the most attention to you. That is the output table you saw in your own TinyMind code!
+
+  Say it in interview: "Relevance is scored by a dot product between Query and Key — it is high when the
+  two vectors point in a similar learned direction."
+
+
+6. Softmax again + Masking — no cheating!
+-> Raw scores are messy, so each row goes through softmax (Video 2) — now every row is true
+   weights that add to 1. 0.7 to fluffy, 0.2 to blue, 0.1 to others...
+-> Masking = before softmax, set the scores for future words to minus infinity. After softmax they
+   become zero. A word can look only at itself and words before it!
+
+  Example — It is like an exam. You can use your own notes from previous questions, but you cannot
+  peek at the next question's answer. If the model could see the future word, learning to predict it
+  would be cheating!
+
+
+  Say it in interview: "A causal mask blocks attention to future tokens, so prediction at each position only
+  uses the past — exactly like real next-word prediction."
+
+
+7. The price — context size grows, cost explodes!
+-> Context size in GPT-3 = 2,048 tokens. The attention table is 2,048 x 2,048 — every word checked
+   against every word.
+-> Double the text = 4 times the work . This is called quadratic cost — cost grows like n squared.
+
+  Example — A party with 10 guests: everyone shakes hands with everyone = 100 pairs. Party with 20
+  guests = 400 pairs. Guests only doubled, handshakes became 4 times!
+
+  Say it in interview: "Self-attention is quadratic in sequence length, which is why context windows are
+  limited and long-context models are expensive."
+
+
+
+
+                                                                                                  — page 11 —
+8. Values — the embedding actually changes
+-> Scores only say how much to listen. The Value is what is actually passed — a vector made from the
+   other word's embedding by WV.
+
+-> New piece = weight x Value, added from every word, then added to the token's own embedding .
+   This is called the update.
+-> After the update, the vector no longer means only the word — it means the word + its context.
+
+  Example — Tower takes 70% of the Value from tall, a little from the, almost nothing from far words.
+  Its new vector now means "tall tower". Same trick turns plain creature into fluffy blue creature!
+
+  Say it in interview: "The output of attention is a weighted sum of Value vectors, added back to the
+  token's embedding — so the representation becomes context-aware."
+
+
+9. Counting the dials — attention is HUGE
+-> WQ and WK: each takes 12,288 numbers in and gives 128 out — so each has 12,288 x 128 = about
+   1.57 million dials.
+-> WV is bigger — its Value goes back towards the full 12,288 size, so it holds many more dials.
+
+-> One attention head has about 6.3 million dials in total (Q + K + V + output — next page).
+-> Now multiply: 96 heads x 96 layers of heads... total for attention alone = about 58 BILLION dials
+   — out of GPT-3's 175 billion in total!
+
+  Example — 58 billion is about 1 out of every 3 dials in GPT-3. So when someone asks "where do the
+  parameters live?" — a full one-third live in attention alone. The rest live mostly in the MLP blocks.
+
+
+  Say it in interview: "In GPT-3, attention accounts for roughly 58 billion of the 175 billion parameters,
+  across 96 heads in each of 96 layers."
+
+★ Numbers that impress in any interview — embedding 12,288 • Q/K size 128 • context 2,048 •
+96 heads • 96 layers • 175B total!
+
+
+
+
+                                                                                                   — page 12 —
+10. Cross-attention — talking to ANOTHER text
+-> What we did till now is self-attention — words attend to words in the same text.
+-> Cross-attention = Queries come from one text, Keys and Values come from a different text. One
+   text asks, the other text answers.
+
+  Example — translation (the Transformer's first job!)
+  The model is writing French. Each French word it writes sends a Query into the English sentence —
+  "which English word am I translating now?" — and pulls that word's Value. That is how translation stays
+  word-by-word correct. It is also used when a model looks at an image while writing its caption.
+
+  Say it in interview: "In cross-attention, Queries come from the decoder while Keys and Values come from
+  another source, like the source sentence in translation. GPT-style models mainly use masked self-
+  attention."
+
+
+11. Multi-head attention — 96 heads at once!
+-> One attention pattern can learn only one type of relation. But language has many — who did it?
+   which adjective? which noun does this pronoun point to?
+-> So the model runs 96 attention heads in parallel in one block. Each head has its own WQ, WK, WV
+   and learns a different job.
+
+  Example — Like a team of 96 detectives reading the same story. One follows adjectives, one follows
+  pronouns — who is "it"?, one follows names and places. Together they miss nothing! Nobody told them
+  their jobs — training gave each head its job.
+
+
+  Say it in interview: "Multi-head attention lets the model attend to different types of relationships in
+  parallel — each head learns a different pattern, instead of forcing one pattern to do everything."
+
+
+12. Output matrix — mixing all heads back
+-> Each head gives its own update piece. These 96 pieces are joined together and passed through one
+   more table — the output matrix WO.
+
+-> WO mixes all heads' findings and gives one clean update of the full 12,288 size, which is added to
+   the embedding.
+
+  Example — 96 detectives each write a small note. WO is the chief who reads all 96 notes and writes
+  one final report. Only that report changes the word's meaning.
+
+  Say it in interview: "The heads' outputs are concatenated and projected through an output matrix, so the
+  model can combine what different heads found into a single update."
+
+
+
+
+                                                                                                    — page 13 —
+13. Stacking — 96 layers, meaning gets deeper
+-> One attention block + one MLP block = one layer. GPT-3 stacks 96 layers , one after another.
+-> Early layers learn simple things — which adjective goes with which noun, basic grammar.
+-> Later layers can learn deep things — who is the murderer, what is the mood, what will happen next
+   — because they start from vectors that are already rich.
+
+  Example — Like reading a mystery novel 96 times. First reading: you learn the names. Tenth reading:
+  you see the clues. Last reading: you know who did it before the last page. Each pass, the same words
+  mean more.
+
+  Say it in interview: "Stacking layers lets representations build up hierarchically — lower layers capture
+  local patterns, higher layers capture deeper, more abstract meaning."
+
+
+14. Why does attention work SO well?
+-> Any word can reach any word directly — in one step, no matter how far. Old models passed
+   meaning word-by-word, and far-away clues got lost on the way.
+-> Parallelisation — every word's Q, K, V and scores are just matrix multiplications. GPUs are made for
+   exactly this, so all words are processed at the same time, not one by one. Training becomes fast!
+-> Nothing is fixed by hand — which words should listen to which is learned from data, by training
+   the WQ, WK, WV dials.
+
+  Example — Old model = a telephone chain — a message passes person to person and gets spoiled.
+  Attention = a group chat — everyone reads everyone directly, at the same time. Clearer AND faster!
+
+
+  Say it in interview: "Attention gives every token a direct path to every other token, and because it is all
+  matrix multiplication, it parallelises perfectly on GPUs — that combination is why Transformers scaled so
+  well."
+
+
+  Words to remember — Video 3
+  Query = what a word looks for • Key = what a word offers • Value = what a word gives •
+  Attention pattern = the score table • Masking = no looking at the future • Head = one
+  attention pattern • Cross-attention = asking another text
+
+
+
+My recap in 1 line: Embeddings start dumb, attention lets every word ask, match and borrow meaning
+— 96 heads, 96 layers — until each vector knows the full story. My TinyMind does this same Q, K, V
+step, only tiny! Video 1-3 done. Next: MLP (Ch. 7) →
+
+
+
+
+                                                                                                    — page 14 —
+
