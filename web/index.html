@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyMind Lab — How does a tiny language model decide what comes next?</title>
+<style>
+:root{--ink:#0d0b14;--ink2:#171226;--paper:#f5efe4;--amber:#f2a93b;--amber2:#ffcf6e;--red:#c0392b;--blue:#5aa9e6;--mut:#b8b0c8;--line:#2c2540}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:Georgia,serif;line-height:1.5}
+body,.sans{font-family:system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0d0b14ee;border-bottom:1px solid var(--line);padding:10px 16px}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav .brand{font-family:Georgia,serif;font-size:20px;margin-right:auto;color:var(--paper)}
+nav .brand b{color:var(--amber)}
+nav button{background:none;border:1px solid var(--line);color:var(--paper);padding:8px 13px;border-radius:20px;cursor:pointer;font-size:14px}
+nav button.active{background:var(--amber);color:#1a1206;border-color:var(--amber);font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,52px);line-height:1.12;margin:18px 0 8px}
+h1 em{color:var(--amber);font-style:normal}
+h2{font-family:Georgia,serif;font-size:26px;margin:28px 0 8px}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:8px 0}
+.sub{color:var(--mut);font-size:17px}
+.pill{display:inline-block;background:var(--ink2);border:1px solid var(--line);padding:4px 10px;border-radius:14px;font-size:13px;margin:2px 4px 2px 0}
+.pill b{color:var(--amber2)}
+.hero{border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#1c1530,#0d0b14 70%);padding:20px;margin:16px 0}
+textarea{width:100%;background:#0a0812;color:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;font:18px monospace}
+textarea:focus{outline:2px solid var(--amber)}
+.chip{background:var(--ink2);border:1px solid var(--line);color:var(--paper);border-radius:16px;padding:7px 12px;margin:3px;cursor:pointer;font-family:monospace;font-size:13px}
+.chip:hover{border-color:var(--amber)}
+.bar-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bar-row .lbl{width:120px;text-align:right;font-family:monospace;flex:none}
+.bar{height:16px;background:var(--amber);border-radius:4px;min-width:2px}
+.bar.dim{background:#5a4a2a}
+.bar-row .val{font-family:monospace;font-size:13px}
+button.primary{background:var(--amber);color:#1a1206;border:none;padding:11px 18px;border-radius:10px;cursor:pointer;font-weight:700;font-size:15px}
+button.plain{background:var(--ink2);color:var(--paper);padding:11px 16px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+#stream{font-family:monospace;white-space:pre-wrap;background:#0a0812;border:1px solid var(--line);padding:14px;border-radius:10px;min-height:70px}
+#stream .pop{background:var(--amber);color:#1a1206;border-radius:3px}
+.note{color:var(--mut);font-size:13px}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+label{display:inline-block;margin:6px 12px 6px 0}
+input[type=range]{width:200px;accent-color:var(--amber)}
+input[type=number],select{background:#0a0812;color:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
+th{color:var(--amber2)}
+canvas{max-width:100%;background:#0a0812;border:1px solid var(--line);border-radius:10px}
+.heat{display:grid;gap:2px}
+.heat div{min-width:20px;height:22px;text-align:center;line-height:22px;font-size:11px;font-family:monospace;border-radius:3px}
+.stepbtn{background:var(--ink2);border:1px solid var(--line);color:var(--paper);border-radius:8px;padding:8px 10px;margin:3px;cursor:pointer;text-align:left}
+.stepbtn.active{border-color:var(--amber);background:#2a2113}
+.headgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.headbtn{background:var(--ink2);border:1px solid var(--line);color:var(--paper);border-radius:8px;padding:8px 4px;cursor:pointer;font-size:12px}
+.headbtn.off{background:#3a0f0f;border-color:var(--red);text-decoration:line-through}
+.headbtn.star{border-color:var(--amber)}
+.bignum{font-family:Georgia,serif;font-size:42px;color:var(--amber)}
+.warn{background:#2a2113;border:1px solid #6b4d16;border-radius:10px;padding:10px 14px;font-size:14px}
+.mono{font-family:monospace}
+pre{white-space:pre-wrap;background:#0a0812;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:13px}
+footer{color:var(--mut);font-size:13px;padding:24px 0 40px}
+@media(max-width:600px){.bar-row .lbl{width:80px}.headgrid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<span class="brand">TinyMind <b>Lab</b></span>
+<button id="nav-predict" class="active">Predict</button>
+<button id="nav-inside">Inside the Model</button>
+<button id="nav-train">Training</button>
+<button id="nav-results">Results</button>
+</nav></div></header>
+<div class="wrap">
+
+<section id="page-predict">
+<div class="hero">
+<h1>How does a tiny language model decide <em>what comes next?</em></h1>
+<p class="sub">A Transformer built from scratch in PyTorch — 1,607,233 parameters, trained on 1.1 million characters of Shakespeare. Type, and watch it guess the next character live. It does not understand Shakespeare. It has only learned which character usually follows which.</p>
+<p><span class="pill" id="modelPill">Loading model…</span></p>
+<p><span class="pill">Val loss <b>1.4865</b> nats (shared protocol, seed 42)</span><span class="pill">Top-1 <b>0.554</b></span><span class="pill">Top-5 <b>0.848</b></span><span class="pill">Test loss <b>1.7479</b></span></p>
+</div>
+
+<h2>Live Predict</h2>
+<p>Try a preset, or type your own. The model sees only the last 64 characters.</p>
+<div>
+<button class="chip" data-prompt="First Citizen:">First Citizen:</button>
+<button class="chip" data-prompt="To be, or not to be">To be, or not to be</button>
+<button class="chip" data-prompt="ROMEO:">ROMEO:</button>
+<button class="chip" data-prompt="KING RICHARD:">KING RICHARD:</button>
+</div>
+<label><b>Prompt</b></label>
+<textarea id="prompt" rows="2">First Citizen:</textarea>
+<p class="note" id="visibleNote"></p>
+<h3>Most likely next characters</h3>
+<div id="bars"></div>
+<p class="note" id="predTime"></p>
+<div style="margin:12px 0">
+<button class="primary" id="genOne">Generate one character</button>
+<button class="plain" id="autoBtn">▶ Auto-play: type Shakespeare by itself</button>
+<button class="plain" id="resetBtn">Reset</button>
+</div>
+<p class="note">Tip: press <b>Space</b> anywhere on this page (outside the text box) to generate one character.</p>
+<h3>Generated text</h3>
+<div id="stream">First Citizen:</div>
+<p class="note" id="stepNote"></p>
+
+<div class="card">
+<h2 style="margin-top:0">Playground</h2>
+<label>Temperature: <span id="tempVal">0.8</span>
+<input type="range" id="temp" min="0.1" max="2" step="0.05" value="0.8"></label>
+<label>Top-k <input type="number" id="topk" value="" placeholder="off" style="width:70px"></label>
+<label>Top-p <input type="number" id="topp" value="" placeholder="off" step="0.05" min="0" max="1" style="width:70px"></label>
+<label><input type="checkbox" id="greedy"> Greedy (always pick the top character)</label>
+<p class="note" id="allowedNote"></p>
+<p>Temperature flattens the distribution (hot = wilder, more surprising) or sharpens it (cold = safer, more repetitive). Top-k keeps only the k most likely characters; top-p keeps the smallest set whose probabilities add up to p.</p>
+<h3>Generate a passage</h3>
+<label>Length <input type="number" id="plen" value="200" style="width:70px"></label>
+<label>Seed <input type="number" id="pseed" value="123" style="width:70px"></label>
+<button class="plain" id="genPass">Generate passage</button>
+<pre id="passage"></pre>
+</div>
+</section>
+
+<section id="page-inside" style="display:none">
+<h2>Inside the Model</h2>
+<p class="sub">One character, one step at a time. This uses the real model weights, live in your browser — nothing here is a drawing of a made-up model.</p>
+<div id="steps"></div>
+<div class="card"><h3 id="stepTitle"></h3><p id="stepText"></p><div id="stepViz"></div></div>
+<h3>Attention heatmap — Layer <span id="attnLayerLbl">0</span>, Head <span id="attnHeadLbl">1</span> ★</h3>
+<p class="note">Read one row left to right: how much that character looks at each earlier character. Darker = stronger. Grey = the future, masked out so the model cannot cheat. Attention is a weight inside the model, not proof of why it chose a character. <b>Layer 0, Head 1 is the most important head</b> — removing it raises val loss by 1.5233, more than any other head.</p>
+<label>Layer <select id="layerSel"></select></label>
+<label>Head <select id="headSel"></select></label>
+<label>Inspect position <select id="posSel"></select></label>
+<div id="heat" class="heat" style="margin:10px 0;overflow-x:auto"></div>
+<p id="attnInfo"></p>
+<h3>That position's attention, as bars</h3>
+<div id="attnBars"></div>
+</section>
+
+<section id="page-train" style="display:none">
+<h2>Training Story</h2>
+<p class="sub">2,000 steps, learning rate 0.006, AdamW, batch 32, seed 42 — about 16 minutes on CPU. Watch gibberish become Shakespeare.</p>
+<h3>Loss curve</h3>
+<canvas id="lossCanvas" width="700" height="320"></canvas>
+<p class="note" id="lossTip">Move your mouse over the curve to read the loss at any step.</p>
+<label>Step scrubber <input type="range" id="scrub" min="0" max="40" step="1" value="40" style="width:280px"> <span id="scrubLbl">step 1999</span></label>
+<p id="snapInfo" class="note"></p>
+<h3>Sample from this checkpoint</h3>
+<pre id="snapSample">Loading samples…</pre>
+<h3>The race: Transformer vs the counting models</h3>
+<p class="note">Same val targets (111,475), shared protocol. Lower is better. Transformer 1.4865, trigram 2.0512, bigram 2.4959, unigram 3.3074 nats (val CE).</p>
+<div id="raceBars"></div>
+<h3>Character embeddings (PCA)</h3>
+<canvas id="pcaCanvas" width="700" height="300"></canvas>
+<p class="note">Each dot is one of the 65 characters, placed by the first two principal components of its embedding. Characters the model treats alike sit near each other.</p>
+</section>
+
+<section id="page-results" style="display:none">
+<h2>Results</h2>
+<p class="sub">Every number below comes from finished, logged runs. Sources are named. Nothing here is invented.</p>
+<div id="resultsTables"></div>
+<h3>Kill-a-Head Lab</h3>
+<p>Turn a head off and watch val loss go up. Base val loss (fixed batches): <b>1.4942</b>. Each head's increase is measured by zeroing that one head alone. Turning off several heads adds their increases — an estimate, not a re-run, because heads interact.</p>
+<div class="headgrid" id="headGrid"></div>
+<p style="margin-top:14px">Val loss with the switched-off heads: <span class="bignum" id="killLoss">1.4942</span></p>
+<p class="note" id="killNote">No heads off. Try Layer 0, Head 1 — the most important head.</p>
+<h3>fp16: half the size, same quality</h3>
+<div id="fp16Bars"></div>
+<p class="note">fp32: 6,598,975 bytes, val loss 1.4942. fp16: 3,314,307 bytes, val loss 1.4937. The smaller model is not worse here — the difference (−0.0006) is smaller than the run-to-run noise.</p>
+<h3>Honest limits</h3>
+<div class="warn">Small dataset (Tiny Shakespeare, 1,115,394 characters). Finite context: the model sees at most 64 characters. Character-level only — it has no words, no grammar rules, and no understanding of Shakespeare. It predicts the next character from patterns in the training text. Test loss (1.7479) is higher than val loss (1.4865) because the test split is a different, harder stretch of the plays, evaluated exactly once after the freeze.</div>
+<h3>Reproduce in 3 commands</h3>
+<pre>git clone https://github.com/sricharan-213/tinymind-lab-
+cd tinymind-lab-
+.venv/bin/python -m pytest tests/ -q   # 17 passed</pre>
+<p><a href="https://github.com/sricharan-213/tinymind-lab-" style="color:var(--amber2)">github.com/sricharan-213/tinymind-lab-</a> · Live demo is this page · PyTorch vs JS parity: max abs logit diff 6.47e-06 over 20 prompts.</p>
+</section>
+
+<footer>
+<p>TinyMind Lab — a tiny Transformer built from scratch. 1,607,233 params · 8 layers · 4 heads · dim 128 · context 64 · 65-char vocab · 80/10/10 split, vocab from train only · 17 tests pass.</p>
+</footer>
+</div>
+<script src="tinymind.js"></script>
+<script>
+let MODEL=null, DATA=null, CONFIG=null, CHARS=[], TENSORS=null, ABLATION=null, FP16=null, SNAP=null;
+let autoTimer=null, lastStep=null;
+const $=id=>document.getElementById(id);
+const label=ch=>ch==="\n"?"↵ newline":ch===" "?"␣ space":ch==="\t"?"⇥ tab":ch;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+async function loadAll(){
+  const m=await fetch("MANIFEST.json").then(r=>r.json());
+  const buf=await fetch("model.bin").then(r=>r.arrayBuffer());
+  const tensors={};
+  for(const t of m.tensors){const n=t.shape.reduce((a,b)=>a*b,1);tensors[t.name]={data:new Float32Array(buf,t.offset,n),shape:t.shape};}
+  TENSORS=tensors;
+  DATA=await fetch("run_data.json").then(r=>r.json());
+  ABLATION=await fetch("ablation.json").then(r=>r.json()).catch(()=>null);
+  FP16=await fetch("fp16.json").then(r=>r.json()).catch(()=>null);
+  SNAP=await fetch("snapshot_samples.json").then(r=>r.json()).catch(()=>null);
+  CONFIG=DATA.config; CHARS=DATA.chars;
+  MODEL=new TinyMindJS.TinyMindJS(CONFIG,tensors);
+  const ev=DATA.eval.transformer;
+  $("modelPill").innerHTML=`Model loaded: <b>${DATA.params.toLocaleString()}</b> params · step ${DATA.step} · val loss ${ev.ce_nats.toFixed(4)} nats (shared) / ${DATA.val_loss.toFixed(4)} (fixed batches)`;
+  buildSelectors(); buildSteps(); buildKillHeads(); renderResults(); renderRace(); renderFp16(); drawLoss(); drawPCA(); updatePred(); updateSnap(40);
+}
+function encode(text){const ids=[];for(const ch of text){const i=CHARS.indexOf(ch);if(i<0)return null;ids.push(i);}return ids;}
+function filteredProbs(){
+  const text=$("prompt").value; if(!text) return null;
+  const ids=encode(text); if(!ids) return null;
+  const vis=ids.slice(-CONFIG.block_size);
+  const logits=MODEL.nextLogits(vis);
+  const temp=parseFloat($("temp").value);
+  const topk=$("topk").value?parseInt($("topk").value):null;
+  const topp=$("topp").value?parseFloat($("topp").value):null;
+  const filtered=TinyMindJS.applyTopKTopP(logits.map(v=>v/temp),topk,topp);
+  const probs=TinyMindJS.softmax(filtered);
+  const ranked=probs.map((p,i)=>[CHARS[i],p]).sort((a,b)=>b[1]-a[1]);
+  return {ranked, probs, visible:vis, text};
+}
+function updatePred(){
+  const t0=performance.now();
+  const r=filteredProbs();
+  $("tempVal").textContent=$("temp").value;
+  if(!r){$("bars").innerHTML="<p>Unsupported character in prompt.</p>";return;}
+  const ms=performance.now()-t0;
+  $("predTime").textContent=`Top-5 updated in ${ms.toFixed(1)} ms — no page reload.`;
+  const visText=$("prompt").value.slice(-CONFIG.block_size);
+  $("visibleNote").textContent=$("prompt").value.length>CONFIG.block_size?`Model sees only the last ${CONFIG.block_size} characters: ${JSON.stringify(visText)}`:"";
+  $("bars").innerHTML=r.ranked.slice(0,5).map(([c,p],i)=>
+    `<div class="bar-row"><span class="lbl">${label(c)}</span><span class="bar" style="width:${Math.max(2,p*420)}px"></span><span class="val">${p.toFixed(4)}${i===0?" ← most likely":""}</span></div>`).join("");
+  const allowed=r.probs.filter(p=>p>0).length;
+  $("allowedNote").textContent=`${allowed} of 65 characters are still allowed after temperature / top-k / top-p filtering.`;
+  renderAttention();
+}
+function pickOne(){
+  const r=filteredProbs(); if(!r) return;
+  let ch;
+  if($("greedy").checked){ch=r.ranked[0][0];}
+  else{let u=Math.random(),acc=0;ch=r.ranked[r.ranked.length-1][0];for(const [c,p] of r.ranked){acc+=p;if(u<=acc){ch=c;break;}}}
+  const p=r.ranked.find(([c])=>c===ch)[1];
+  lastStep={ch,prob:p};
+  $("prompt").value+=ch;
+  const s=$("stream");
+  s.innerHTML=esc($("prompt").value.slice(0,-1))+`<span class="pop">${esc(ch)==="\n"?"↵":esc(ch)}</span>`;
+  $("stepNote").textContent=`Last step: picked ${JSON.stringify(ch)} with probability ${p.toFixed(4)} (temperature ${$("temp").value}${$("greedy").checked?", greedy":""})`;
+  updatePred();
+}
+function showPage(name){
+  const pages={predict:"page-predict",inside:"page-inside",train:"page-train",results:"page-results"};
+  for(const [k,v] of Object.entries(pages)){$(v).style.display=k===name?"block":"none";}
+  for(const k of Object.keys(pages)){$("nav-"+k).classList.toggle("active",k===name);}
+  if(name==="inside"){renderAttention();renderStep(0);}
+  if(name==="train"){drawLoss();drawPCA();}
+}
+["predict","inside","train","results"].forEach(k=>$("nav-"+k).onclick=()=>showPage(k));
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;$("stream").textContent=b.dataset.prompt;updatePred();});
+$("prompt").addEventListener("input",()=>{$("stream").textContent=$("prompt").value;updatePred();});
+$("temp").addEventListener("input",updatePred);
+$("topk").addEventListener("input",updatePred);
+$("topp").addEventListener("input",updatePred);
+$("greedy").addEventListener("change",updatePred);
+$("genOne").onclick=pickOne;
+$("resetBtn").onclick=()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("autoBtn").textContent="▶ Auto-play: type Shakespeare by itself";}$("prompt").value="First Citizen:";$("stream").textContent="First Citizen:";updatePred();};
+$("autoBtn").onclick=()=>{
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("autoBtn").textContent="▶ Auto-play: type Shakespeare by itself";return;}
+  $("autoBtn").textContent="⏸ Pause auto-play";
+  autoTimer=setInterval(()=>{if($("prompt").value.length>400){clearInterval(autoTimer);autoTimer=null;$("autoBtn").textContent="▶ Auto-play: type Shakespeare by itself";return;}pickOne();},500);
+};
+$("genPass").onclick=()=>{
+  const len=parseInt($("plen").value)||200, seed=parseInt($("pseed").value)||0;
+  let state=seed>>>0; const rnd=()=>{state=(1664525*state+1013904223)>>>0;return state/4294967296;};
+  let text=$("prompt").value;
+  for(let i=0;i<len;i++){const ids=encode(text);if(!ids)break;const logits=MODEL.nextLogits(ids.slice(-CONFIG.block_size));const temp=parseFloat($("temp").value);const probs=TinyMindJS.softmax(logits.map(v=>v/temp));let u=rnd(),acc=0,ch=CHARS[CHARS.length-1];for(let j=0;j<probs.length;j++){acc+=probs[j];if(u<=acc){ch=CHARS[j];break;}}text+=ch;}
+  $("passage").textContent=text;
+};
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();if($("page-predict").style.display!=="none")pickOne();}
+});
+const STEPS=[
+ {t:"1 · Characters",x:"Your prompt is text. The model only knows 65 characters — letters, punctuation, space and newline. Anything else is rejected."},
+ {t:"2 · Token IDs",x:"Each character becomes a number, its token ID, from the vocabulary built from the training text only."},
+ {t:"3 · Embeddings",x:"Each token ID looks up a 128-number vector (its embedding), plus a position vector for where it sits in the 64-character window. Similar characters get similar vectors."},
+ {t:"4 · Q, K, V",x:"In each attention head, the model makes three new vectors per position: a Query (what am I looking for?), a Key (what do I offer?) and a Value (what do I pass on?). Shown below for Layer 0, last position, real weights."},
+ {t:"5 · Scores ÷ √d",x:"Score = Query · Key, divided by √32 (head size 32). A high score means this position should listen to that earlier character."},
+ {t:"6 · Causal mask + softmax",x:"Future positions are masked out — the model cannot look ahead — then softmax turns the scores into weights that add up to 1."},
+ {t:"7 · Weighted sum",x:"The output for this position is the weighted sum of the Value vectors. That is attention: a weighted average, where the weights were computed from the text itself."}];
+let curStep=0;
+function buildSteps(){$("steps").innerHTML=STEPS.map((s,i)=>`<button class="stepbtn${i===0?" active":""}" data-i="${i}">${s.t}</button>`).join("");
+ document.querySelectorAll(".stepbtn").forEach(b=>b.onclick=()=>renderStep(parseInt(b.dataset.i)));}
+function firstDims(arr,n=6){return Array.from(arr.slice(0,n)).map(v=>v.toFixed(3)).join(", ");}
+function renderStep(i){
+  curStep=i;
+  document.querySelectorAll(".stepbtn").forEach((b,j)=>b.classList.toggle("active",j===i));
+  $("stepTitle").textContent=STEPS[i].t; $("stepText").textContent=STEPS[i].x;
+  const viz=$("stepViz"); const text=$("prompt").value||"First Citizen:";
+  const ids=encode(text); if(!ids||!MODEL){viz.innerHTML="<p>Load the model first.</p>";return;}
+  const vis=ids.slice(-CONFIG.block_size);
+  const chars=vis.map(id=>CHARS[id]);
+  if(i===0){viz.innerHTML=`<p class="mono">${chars.map(c=>esc(JSON.stringify(c))).join(" ")}</p>`;return;}
+  if(i===1){viz.innerHTML=`<p class="mono">${vis.join(" · ")}</p><p class="note">“${esc(text.slice(-CONFIG.block_size))}” → ${vis.length} token IDs.</p>`;return;}
+  if(i===2){const row=TENSORS["token_embed.weight"];const t=vis[vis.length-1];viz.innerHTML=`<p>Embedding of last character ${JSON.stringify(chars[chars.length-1])} (first 6 of 128 numbers):</p><p class="mono">${firstDims(row.data.subarray(t*128,t*128+128))} …</p>`;return;}
+  const p="blocks.0.", g=n=>TENSORS[p+n];
+  const x=vis.map((id,t)=>{const row=new Float64Array(128);for(let d=0;d<128;d++)row[d]=TENSORS["token_embed.weight"].data[id*128+d]+TENSORS["pos_embed.weight"].data[t*128+d];return row;});
+  const attnIn=x.map(v=>MODEL.layerNorm(g("norm1.weight"),g("norm1.bias"),v));
+  const Q=attnIn.map(v=>MODEL.linear(g("attn.Wq.weight"),null,v));
+  const K=attnIn.map(v=>MODEL.linear(g("attn.Wk.weight"),null,v));
+  const V=attnIn.map(v=>MODEL.linear(g("attn.Wv.weight"),null,v));
+  const t=vis.length-1, D=32, h=1;
+  if(i===3){viz.innerHTML=`<p>Layer 0, Head 1, last position (${JSON.stringify(chars[t])}) — first 6 of 32 numbers each:</p><p class="mono">Q: ${firstDims(Q[t].subarray(h*D,h*D+D))}<br>K: ${firstDims(K[t].subarray(h*D,h*D+D))}<br>V: ${firstDims(V[t].subarray(h*D,h*D+D))}</p>`;return;}
+  const scores=[];for(let c=0;c<=t;c++){let s=0;for(let d=0;d<D;d++)s+=Q[t][h*D+d]*K[c][h*D+d];scores.push(s/Math.sqrt(D));}
+  if(i===4){viz.innerHTML=`<p>Q·K / √32 for the last position, against each earlier character:</p><p class="mono">${scores.map((s,c)=>`${JSON.stringify(chars[c])}:${s.toFixed(2)}`).join("  ")}</p>`;return;}
+  const w=TinyMindJS.softmax(scores);
+  if(i===5){viz.innerHTML=`<p>Softmax weights (add up to ${(w.reduce((a,b)=>a+b,0)).toFixed(3)}). Future positions are masked to zero — there is nothing to show for them.</p><p class="mono">${w.map((v,c)=>`${JSON.stringify(chars[c])}:${v.toFixed(3)}`).join("  ")}</p>`;return;}
+  const out=new Float64Array(D);for(let d=0;d<D;d++){let s=0;for(let c=0;c<=t;c++)s+=w[c]*V[c][h*D+d];out[d]=s;}
+  viz.innerHTML=`<p>Weighted sum of the Value vectors, Layer 0 Head 1 (first 6 of 32 numbers):</p><p class="mono">${firstDims(out)}</p><p class="note">The four heads' outputs are joined, projected back to 128 numbers, added to the input, and passed through the MLP — 8 times, once per layer. Then the final layer norm and the output head turn the last position into logits over all 65 characters.</p>`;
+}
+function renderAttention(){
+  if(!MODEL) return;
+  const text=$("prompt").value; const ids=encode(text); if(!ids) return;
+  const vis=ids.slice(-CONFIG.block_size);
+  const layer=parseInt($("layerSel").value||0), head=parseInt($("headSel").value||0);
+  $("attnLayerLbl").textContent=layer; $("attnHeadLbl").textContent=head;
+  const {attention}=MODEL.forward(vis,true);
+  const mat=attention[layer][head];
+  const chars=vis.map(i=>CHARS[i]);
+  const heat=$("heat");
+  heat.style.gridTemplateColumns=`repeat(${vis.length+1},22px)`;
+  let html="<div></div>"+chars.map(c=>`<div>${c===" "?"␣":c==="\n"?"↵":esc(c)}</div>`).join("");
+  mat.forEach((row,t)=>{html+=`<div>${chars[t]===" "?"␣":chars[t]==="\n"?"↵":esc(chars[t])}</div>`;
+    row.forEach((v,c)=>{const bg=c>t?"#444":`rgba(242,169,59,${Math.min(1,v*2.2)})`;html+=`<div style="background:${bg}" title="row ${t} col ${c}: ${v.toFixed(3)}"></div>`;});});
+  heat.innerHTML=html;
+  const pos=Math.min(parseInt($("posSel").value||0),mat.length-1);
+  if(pos<mat.length){
+    const row=mat[pos].slice(0,pos+1);
+    $("attnInfo").textContent=`Position ${pos} (${JSON.stringify(chars[pos])}) attends to: `+row.map((v,i)=>`${JSON.stringify(chars[i])} ${v.toFixed(3)}`).join(", ");
+    $("attnBars").innerHTML=row.map((v,i)=>`<div class="bar-row"><span class="lbl">${label(chars[i])}</span><span class="bar" style="width:${Math.max(2,v*420)}px"></span><span class="val">${v.toFixed(3)}</span></div>`).join("");
+  }
+  renderStep(curStep);
+}
+function buildSelectors(){
+  $("layerSel").innerHTML=Array.from({length:CONFIG.n_layer},(_,i)=>`<option>${i}</option>`).join("");
+  $("headSel").innerHTML=Array.from({length:CONFIG.n_head},(_,i)=>`<option>${i}</option>`).join("");
+  $("headSel").value="1";
+  const updatePos=()=>{const n=Math.min($("prompt").value.length,CONFIG.block_size);
+    $("posSel").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i}">${JSON.stringify($("prompt").value.slice(-CONFIG.block_size)[i])} (pos ${i})</option>`).join("");
+    $("posSel").value=String(n-1);};
+  updatePos(); $("prompt").addEventListener("input",updatePos);
+}
+$("layerSel").addEventListener("change",renderAttention);
+$("headSel").addEventListener("change",renderAttention);
+$("posSel").addEventListener("change",renderAttention);
+function drawLoss(){
+  const c=$("lossCanvas"), ctx=c.getContext("2d"); ctx.clearRect(0,0,c.width,c.height);
+  const h=DATA.history; if(!h||!h.step) return;
+  const xs=h.step, mn=Math.min(...h.train_loss,...h.val_loss), mx=Math.max(...h.train_loss,...h.val_loss);
+  const X=i=>50+i/(Math.max(...xs))*630, Y=v=>280-(v-mn)/(mx-mn)*240;
+  ctx.strokeStyle="#555"; ctx.beginPath(); ctx.moveTo(50,280); ctx.lineTo(680,280); ctx.moveTo(50,40); ctx.lineTo(50,280); ctx.stroke();
+  ctx.fillStyle="#b8b0c8"; ctx.font="12px sans-serif";
+  ctx.fillText("loss (nats)",8,20); ctx.fillText("step →",600,298);
+  [0,1000,2000].forEach(s=>ctx.fillText(String(s),X(s)-10,298));
+  [mn,((mn+mx)/2).toFixed(1),mx.toFixed(1)].forEach(v=>ctx.fillText(Number(v).toFixed(1),8,Y(Number(v))+4));
+  const line=(vals,col)=>{ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();vals.forEach((v,i)=>{i?ctx.lineTo(X(xs[i]),Y(v)):ctx.moveTo(X(xs[i]),Y(v));});ctx.stroke();};
+  line(h.train_loss,"#5aa9e6"); line(h.val_loss,"#f2a93b");
+  ctx.fillStyle="#5aa9e6"; ctx.fillText("— train",560,60); ctx.fillStyle="#f2a93b"; ctx.fillText("— val",560,78);
+  c.onmousemove=e=>{const r=c.getBoundingClientRect();const px=(e.clientX-r.left)*(c.width/r.width);const i=Math.round((px-50)/630*40);if(i>=0&&i<xs.length){$("lossTip").textContent=`Step ${xs[i]}: train ${h.train_loss[i].toFixed(3)}, val ${h.val_loss[i].toFixed(3)} nats.`;}};
+}
+function drawPCA(){
+  const c=$("pcaCanvas"), ctx=c.getContext("2d"); ctx.clearRect(0,0,c.width,c.height);
+  const pts=DATA.pca_points; if(!pts) return;
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  const mnx=Math.min(...xs), mxx=Math.max(...xs), mny=Math.min(...ys), mxy=Math.max(...ys);
+  pts.forEach((p,i)=>{const x=50+(p[0]-mnx)/(mxx-mnx)*610, y=270-(p[1]-mny)/(mxy-mny)*240;
+    ctx.fillStyle="#f2a93b"; ctx.beginPath(); ctx.arc(x,y,3,0,7); ctx.fill();
+    ctx.fillStyle="#f5efe4"; ctx.font="11px monospace"; ctx.fillText(JSON.stringify(CHARS[i]),x+5,y+3);});
+}
+function updateSnap(idx){
+  const h=DATA.history; const step=h.step[idx];
+  $("scrubLbl").textContent=`step ${step}`;
+  $("snapInfo").textContent=`Step ${step}: train loss ${h.train_loss[idx].toFixed(3)}, val loss ${h.val_loss[idx].toFixed(3)} nats (fixed batches).`;
+  if(SNAP&&SNAP.samples){const s=SNAP.samples.reduce((a,b)=>Math.abs(b.step-step)<Math.abs(a.step-step)?b:a);
+    $("snapSample").textContent=`Step ${s.step} (val loss ${s.val_loss_fixed_batches}) — prompt "First Citizen:", temperature 0.8:\n\n${s.text}`;
+  } else {$("snapSample").textContent=DATA.samples||"No samples saved.";}
+}
+$("scrub").addEventListener("input",e=>updateSnap(parseInt(e.target.value)));
+function renderRace(){
+  const ev=DATA.eval.baselines, t=DATA.eval.transformer;
+  const rows=[["Transformer",t.ce_nats],["Trigram",ev.trigram.ce_nats],["Bigram",ev.bigram.ce_nats],["Unigram",ev.unigram.ce_nats]];
+  const mx=Math.max(...rows.map(r=>r[1]));
+  $("raceBars").innerHTML=rows.map(([n,v],i)=>`<div class="bar-row"><span class="lbl">${n}</span><span class="bar" style="width:${Math.max(2,v/mx*420)}px;${i>0?"background:#5aa9e6":"" }"></span><span class="val">${v.toFixed(4)} nats</span></div>`).join("")+
+  `<p class="note">Val CE, shared protocol, 111,475 targets. Transformer top-1 ${t.top1_acc.toFixed(3)}, top-5 ${t.top5_acc.toFixed(3)}; trigram top-1 ${ev.trigram.top1_acc.toFixed(3)}, top-5 ${ev.trigram.top5_acc.toFixed(3)}.</p>`;
+}
+function renderResults(){
+  const ev=DATA.eval, te=DATA.test_eval;
+  const seedRows=[[42,1.5171,1.4865,2.1446,0.554,0.848],[43,1.5501,1.4996,2.1635,0.554,0.847],[44,1.5322,1.4966,2.1591,0.552,0.847]];
+  const baseRows=Object.entries(ev.baselines).map(([n,b])=>[n,b.ce_nats,b.bpc,b.top1_acc,b.top5_acc]);
+  $("resultsTables").innerHTML=`
+  <h3>Final model — seeds 42, 43, 44 (1,607,233 params, context 64)</h3>
+  <table><tr><th>Seed</th><th>Val loss (fixed batches)</th><th>Val CE (shared)</th><th>Val BPC</th><th>Top-1</th><th>Top-5</th></tr>
+  ${seedRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join("")}</table>
+  <p class="note">Mean val loss (fixed batches): 1.5331 ± 0.0165 nats. Mean val CE (shared): 1.4942 ± 0.0069 nats.</p>
+  <h3>Test — single frozen evaluation, best seed 42</h3>
+  <table><tr><th>Model</th><th>CE (nats)</th><th>BPC</th><th>Top-1</th><th>Top-5</th></tr>
+  <tr><td>Transformer (seed 42)</td><td>1.7479</td><td>2.5217</td><td>0.510</td><td>0.821</td></tr>
+  ${Object.entries(te.baselines).map(([n,b])=>`<tr><td>${n}</td><td>${b.ce_nats.toFixed(4)}</td><td>${b.bpc.toFixed(4)}</td><td>${b.top1_acc.toFixed(3)}</td><td>${b.top5_acc.toFixed(3)}</td></tr>`).join("")}</table>
+  <p class="note">111,476 targets. Test was evaluated exactly once, after the freeze.</p>
+  <h3>Baselines — val, same targets</h3>
+  <table><tr><th>Model</th><th>CE (nats)</th><th>BPC</th><th>Top-1</th><th>Top-5</th></tr>
+  <tr><td>Transformer (seed 42)</td><td>1.4865</td><td>2.1446</td><td>0.554</td><td>0.848</td></tr>
+  ${baseRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toFixed(4)}</td><td>${r[2].toFixed(4)}</td><td>${r[3].toFixed(3)}</td><td>${r[4].toFixed(3)}</td></tr>`).join("")}</table>
+  <p class="note">Parity: PyTorch vs JS logits, max abs diff 6.47e-06 over 20 prompts. Top-k/top-p parity: 0.0 across 8 cases.</p>`;
+}
+const offHeads=new Set();
+function buildKillHeads(){
+  if(!ABLATION) return;
+  const star=(l,h)=>(l===0&&h===1)||(l===0&&h===3);
+  $("headGrid").innerHTML=ABLATION.heads.map(h=>`<button class="headbtn${star(h.layer,h.head)?" star":""}" data-l="${h.layer}" data-h="${h.head}">L${h.layer} H${h.head}<br>+${h.val_loss_increase.toFixed(4)}</button>`).join("");
+  document.querySelectorAll(".headbtn").forEach(b=>b.onclick=()=>{
+    const key=b.dataset.l+":"+b.dataset.h;
+    if(offHeads.has(key)){offHeads.delete(key);b.classList.remove("off");}else{offHeads.add(key);b.classList.add("off");}
+    const base=ABLATION.base_val_loss_fixed_batches;
+    let loss=base;
+    offHeads.forEach(k=>{const [l,h]=k.split(":").map(Number);const hd=ABLATION.heads.find(x=>x.layer===l&&x.head===h);loss+=hd.val_loss_increase;});
+    $("killLoss").textContent=loss.toFixed(4);
+    $("killNote").textContent=offHeads.size?`${offHeads.size} head(s) off — val loss ${base.toFixed(4)} → ${loss.toFixed(4)} (+${(loss-base).toFixed(4)}). Estimate: increases measured one head at a time and added.`:"No heads off. Try Layer 0, Head 1 — the most important head.";
+  });
+}
+function renderFp16(){
+  if(!FP16) return;
+  const mx=Math.max(FP16.fp32_size_bytes,FP16.fp16_size_bytes);
+  $("fp16Bars").innerHTML=[["fp32",FP16.fp32_size_bytes,FP16.fp32_val_loss_fixed_batches],["fp16",FP16.fp16_size_bytes,FP16.fp16_val_loss_fixed_batches]].map(([n,b,v])=>`<div class="bar-row"><span class="lbl">${n}</span><span class="bar" style="width:${Math.max(2,b/mx*420)}px"></span><span class="val">${b.toLocaleString()} bytes · val ${v.toFixed(4)}</span></div>`).join("");
+}
+loadAll().catch(e=>{$("modelPill").textContent="Model failed to load: "+e.message;});
+</script>
+</body>
+</html>

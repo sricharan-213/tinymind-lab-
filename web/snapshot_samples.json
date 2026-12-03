@@ -1,0 +1,26 @@
+{
+  "prompt": "First Citizen:",
+  "temperature": 0.8,
+  "samples": [
+    {
+      "step": 0,
+      "val_loss_fixed_batches": 4.2668,
+      "text": "First Citizen:v:scYqLMfs&sdfCWN:vwH &IAU:cGVn.spSzEWanq3On'c.p EVyMe&xaaa-S3N\nla:-L-X!qX3HSjtY;-\ntC;lDGkuxgnljAOQ,.x:j!SWTNj'u\nne-AJA3"
+    },
+    {
+      "step": 100,
+      "val_loss_fixed_batches": 2.357,
+      "text": "First Citizen:\nAst oulf aver,\nWhat darer wrene, ond andy woune whokerear heed lams thaqurd chak-\nAnd hy prend hen,\nTwo to indu\nIereie "
+    },
+    {
+      "step": 500,
+      "val_loss_fixed_batches": 1.8329,
+      "text": "First Citizen:\nAnd the shall, you more hear no, on the be mane to yet are\nTear and the dreach be to out ungry hear\nTo the in unce, it "
+    },
+    {
+      "step": 1999,
+      "val_loss_fixed_batches": 1.5171,
+      "text": "First Citizen:\nAs loud save may away.\nAnd sun as the news of the other and goes make\nTo reverend that God, not so,\nTo the quencherous "
+    }
+  ]
+}
