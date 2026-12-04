@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from api.main import app
+from rag.corpus import load_corpus
 
 client = TestClient(app)
 
@@ -11,7 +12,10 @@ def test_health():
     body = response.json()
     assert body["status"] == "ok"
     assert body["model"] == "tinymind-lab final-s42"
-    assert body["rag_chunks"] == 176
+    # /health must report the true corpus size, not a stale constant:
+    # doc edits change the chunk count (176 at deploy, 178 locally now).
+    assert body["rag_chunks"] == len(load_corpus())
+    assert body["rag_chunks"] > 0
 
 
 def test_ask_success():
